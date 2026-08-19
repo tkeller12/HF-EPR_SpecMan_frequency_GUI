@@ -30,13 +30,13 @@ def test_request_reply_conversion(reply, expected):
 def test_raw_reply_and_source_commands():
     client = SpecManClient(response_delay=0)
     client._socket = Mock()
-    client._socket.recv.side_effect = [b"raw", b"OK", b".spec.SRC.frequencyB=7000000000"]
+    client._socket.recv.side_effect = [b"raw", b"OK", b".spec.SRC.FrequencyB=7000000000"]
     assert client.send_message("raw", convert=False) == b"raw"
-    assert client.set_source_frequency("frequencyA", 6_500_000_000) == "OK"
-    assert client.get_source_frequency("frequencyB") == 7_000_000_000
+    assert client.set_source_frequency("FrequencyA", 6_500_000_000) == "OK"
+    assert client.get_source_frequency("FrequencyB") == 7_000_000_000
     sent = [call.args[0] for call in client._socket.sendall.call_args_list]
-    assert b".spec.SRC.frequencyA = 6500000000\n" in sent
-    assert b".spec.SRC.frequencyB\n" in sent
+    assert b".spec.SRC.FrequencyA = 6500000000\n" in sent
+    assert b".spec.SRC.FrequencyB\n" in sent
     assert all(b"BRIDGE" not in command for command in sent)
 
 
@@ -65,4 +65,3 @@ def test_failed_connection_closes_temporary_socket(socket_factory):
         client.connect()
     connection.close.assert_called_once_with()
     assert client._socket is None
-

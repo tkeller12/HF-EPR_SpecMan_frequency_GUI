@@ -105,8 +105,8 @@ class FrequencyGUI(tk.Tk):
         results = ttk.LabelFrame(main, text="Calculated Hardware Settings", padding=10)
         results.grid(row=1, column=0, sticky="ew", pady=(10, 0))
         for row, (label, variable) in enumerate((
-            ("LO1 / SRC.frequencyA", self.lo1_var),
-            ("LO2 / SRC.frequencyB", self.lo2_var),
+            ("LO1 / SRC.FrequencyA", self.lo1_var),
+            ("LO2 / SRC.FrequencyB", self.lo2_var),
             ("Actual Bridge RF", self.actual_rf_var),
             ("Bridge RF Error", self.rf_error_var),
             ("Actual DIG IF", self.actual_dig_var),
@@ -150,9 +150,9 @@ class FrequencyGUI(tk.Tk):
             messagebox.showerror("Frequency Error", "No valid frequency plan is available.")
             return
         try:
-            self.client.set_source_frequency("frequencyA", self.last_plan.lo1_hz)
-            self.client.set_source_frequency("frequencyB", self.last_plan.lo2_hz)
-            self.status_var.set(f"SpecMan updated: SRC.frequencyA = {hz_to_ghz(self.last_plan.lo1_hz):.9f} GHz, SRC.frequencyB = {hz_to_ghz(self.last_plan.lo2_hz):.9f} GHz")
+            self.client.set_source_frequency("FrequencyA", self.last_plan.lo1_hz)
+            self.client.set_source_frequency("FrequencyB", self.last_plan.lo2_hz)
+            self.status_var.set(f"SpecMan updated: SRC.FrequencyA = {hz_to_ghz(self.last_plan.lo1_hz):.9f} GHz, SRC.FrequencyB = {hz_to_ghz(self.last_plan.lo2_hz):.9f} GHz")
         except Exception as exc:
             self.client.disconnect()
             messagebox.showerror("SpecMan Error", str(exc))
@@ -160,9 +160,9 @@ class FrequencyGUI(tk.Tk):
 
     def read_back(self) -> None:
         try:
-            lo1 = self.client.get_source_frequency("frequencyA")
-            lo2 = self.client.get_source_frequency("frequencyB")
-            self.status_var.set(f"Readback: SRC.frequencyA = {float(lo1) / 1e9:.9f} GHz, SRC.frequencyB = {float(lo2) / 1e9:.9f} GHz")
+            lo1 = self.client.get_source_frequency("FrequencyA")
+            lo2 = self.client.get_source_frequency("FrequencyB")
+            self.status_var.set(f"Readback: SRC.FrequencyA = {float(lo1) / 1e9:.9f} GHz, SRC.FrequencyB = {float(lo2) / 1e9:.9f} GHz")
         except Exception as exc:
             self.client.disconnect()
             messagebox.showerror("SpecMan Error", str(exc))

@@ -4,7 +4,7 @@ import socket
 import time
 
 SERVER_ADDRESS = ("localhost", 8023)
-SOURCE_PARAMETERS = frozenset(("frequencyA", "frequencyB"))
+SOURCE_PARAMETERS = frozenset(("FrequencyA", "FrequencyB"))
 
 
 class SpecManClient:
@@ -76,4 +76,3 @@ class SpecManClient:
     def _validate_source_parameter(parameter: str) -> None:
         if parameter not in SOURCE_PARAMETERS:
             raise ValueError("Unsupported source-frequency parameter.")
-
