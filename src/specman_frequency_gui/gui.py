@@ -6,6 +6,16 @@ from tkinter import messagebox, ttk
 from .calculation import calculate_frequency_plan, hz_to_ghz, hz_to_mhz
 from .client import SpecManClient
 
+SHIFT_MASK = 0x0001
+CONTROL_MASK = 0x0004
+
+
+def increment_multiplier(modifier_state: int) -> int:
+    """Return the spinbox step multiplier represented by Tk modifier bits."""
+    if modifier_state & CONTROL_MASK:
+        return 100 if modifier_state & SHIFT_MASK else 10
+    return 1
+
 
 class FrequencyGUI(tk.Tk):
     def __init__(self, client: SpecManClient | None = None) -> None:
@@ -32,7 +42,41 @@ class FrequencyGUI(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.on_close)
 
     def _spinbox(self, parent: ttk.Widget, variable: tk.Variable, from_: float, to: float, increment: float, width: int = 16) -> ttk.Spinbox:
-        return ttk.Spinbox(parent, textvariable=variable, from_=from_, to=to, increment=increment, width=width, command=self.recalculate)
+        widget = ttk.Spinbox(parent, textvariable=variable, from_=from_, to=to, increment=increment, width=width, command=self.recalculate)
+        widget.bind(
+            "<Control-Button-1>",
+            lambda event, step=increment: self._modified_spin(event, step),
+        )
+        widget.bind(
+            "<Control-Shift-Button-1>",
+            lambda event, step=increment: self._modified_spin(event, step),
+        )
+        return widget
+
+    @staticmethod
+    def _modified_spin(event: tk.Event, base_increment: float) -> str | None:
+        """Apply a modified arrow click before ttk's class binding can spin."""
+        widget = event.widget
+        element = widget.identify(event.x, event.y)
+        if "uparrow" in element or "rightarrow" in element:
+            virtual_event = "<<Increment>>"
+        elif "downarrow" in element or "leftarrow" in element:
+            virtual_event = "<<Decrement>>"
+        elif "spinbutton" in element:
+            virtual_event = (
+                "<<Decrement>>" if event.y * 2 >= widget.winfo_height() else "<<Increment>>"
+            )
+        else:
+            return None
+
+        widget.configure(
+            increment=base_increment * increment_multiplier(event.state)
+        )
+        try:
+            widget.event_generate(virtual_event)
+        finally:
+            widget.configure(increment=base_increment)
+        return "break"
 
     def _build_gui(self) -> None:
         main = ttk.Frame(self, padding=12)
