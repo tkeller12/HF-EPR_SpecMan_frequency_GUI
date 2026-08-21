@@ -44,5 +44,5 @@ The search requires the requested digitizer IF exactly and minimizes bridge RF
 error, with deterministic tie-breaking toward the ideal LO1.
 
 The bridge frequency is a calculation input only. The application writes only
-`.spec.SRC.frequencyA` and `.spec.SRC.frequencyB`; it never writes
+`.spec.SRC.FrequencyA` and `.spec.SRC.FrequencyB`; it never writes
 `.spec.BRIDGE.Frequency`.

@@ -1,6 +1,10 @@
 import importlib
 import runpy
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import pytest
+
+from specman_frequency_gui.gui import FrequencyGUI, increment_multiplier
 
 
 def test_public_imports():
@@ -21,3 +25,32 @@ def test_console_entrypoint_calls_gui():
         main()
     gui_class.return_value.mainloop.assert_called_once_with()
 
+
+@pytest.mark.parametrize(
+    ("modifier_state", "expected"),
+    [(0x0000, 1), (0x0001, 1), (0x0004, 10), (0x0005, 100)],
+)
+def test_spinbox_increment_modifier(modifier_state, expected):
+    assert increment_multiplier(modifier_state) == expected
+
+
+@pytest.mark.parametrize(
+    ("element", "state", "virtual_event", "scaled_increment"),
+    [
+        ("uparrow", 0x0004, "<<Increment>>", 10.0),
+        ("downarrow", 0x0005, "<<Decrement>>", 100.0),
+    ],
+)
+def test_modified_spin_handles_arrow_click(
+    element, state, virtual_event, scaled_increment
+):
+    widget = Mock()
+    widget.identify.return_value = element
+    event = Mock(widget=widget, x=4, y=4, state=state)
+
+    assert FrequencyGUI._modified_spin(event, 1.0) == "break"
+    assert widget.configure.call_args_list[0].kwargs == {
+        "increment": scaled_increment
+    }
+    widget.event_generate.assert_called_once_with(virtual_event)
+    assert widget.configure.call_args_list[-1].kwargs == {"increment": 1.0}
