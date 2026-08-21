@@ -123,10 +123,29 @@ class FrequencyGUI(tk.Tk):
         status.grid(row=3, column=0, sticky="ew", pady=(10, 0))
         ttk.Label(status, textvariable=self.status_var, width=70, wraplength=500).grid(row=0, column=0, sticky="w")
 
-    @staticmethod
-    def _result_row(parent: ttk.Widget, row: int, name: str, variable: tk.StringVar) -> None:
+    def _result_row(self, parent: ttk.Widget, row: int, name: str, variable: tk.StringVar) -> None:
         ttk.Label(parent, text=name).grid(row=row, column=0, sticky="w", pady=2)
-        ttk.Label(parent, textvariable=variable, width=28).grid(row=row, column=1, sticky="e", padx=(12, 0))
+        value = ttk.Entry(
+            parent, textvariable=variable, width=28, state="readonly"
+        )
+        value.grid(row=row, column=1, sticky="e", padx=(12, 6))
+        value.bind("<Double-Button-1>", self._select_all_result)
+        ttk.Button(
+            parent,
+            text="Copy",
+            command=lambda: self._copy_result(name, variable.get()),
+        ).grid(row=row, column=2, sticky="e")
+
+    @staticmethod
+    def _select_all_result(event: tk.Event) -> str:
+        event.widget.focus_set()
+        event.widget.selection_range(0, tk.END)
+        return "break"
+
+    def _copy_result(self, name: str, value: str) -> None:
+        self.clipboard_clear()
+        self.clipboard_append(value)
+        self.status_var.set(f"Copied {name}: {value}")
 
     def recalculate(self) -> None:
         try:

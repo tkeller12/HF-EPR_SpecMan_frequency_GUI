@@ -54,3 +54,25 @@ def test_modified_spin_handles_arrow_click(
     }
     widget.event_generate.assert_called_once_with(virtual_event)
     assert widget.configure.call_args_list[-1].kwargs == {"increment": 1.0}
+
+
+def test_copy_result_updates_clipboard_and_status():
+    gui = Mock()
+    gui.status_var = Mock()
+
+    FrequencyGUI._copy_result(gui, "LO1 / SRC.FrequencyA", "10.861112000 GHz")
+
+    gui.clipboard_clear.assert_called_once_with()
+    gui.clipboard_append.assert_called_once_with("10.861112000 GHz")
+    gui.status_var.set.assert_called_once_with(
+        "Copied LO1 / SRC.FrequencyA: 10.861112000 GHz"
+    )
+
+
+def test_double_click_selects_entire_result():
+    widget = Mock()
+    event = Mock(widget=widget)
+
+    assert FrequencyGUI._select_all_result(event) == "break"
+    widget.focus_set.assert_called_once_with()
+    widget.selection_range.assert_called_once_with(0, "end")
